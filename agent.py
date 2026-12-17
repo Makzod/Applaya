@@ -16,12 +16,14 @@ def fetch_job_description(url: str) -> str:
     """Fetch job description text from the job URL."""
     try:
         response = httpx.get(url, timeout=10, follow_redirects=True)
+        response.raise_for_status()
         soup = BeautifulSoup(response.text, "html.parser")
         for tag in soup(["script", "style", "nav", "footer", "header"]):
             tag.decompose()
         text = soup.get_text(separator=" ", strip=True)
-        return text[:2000]
+        return text[:5000]
     except Exception as e:
+        print(f"⚠️ Could not fetch JD from {url}: {e}")
         return "Job description not available."
 
 
@@ -74,7 +76,7 @@ Penalize heavily if:
 """
 
     response = client.messages.create(
-        model="claude-haiku-4-5-20251001",
+        model="claude-sonnet-4-6",
         max_tokens=400,
         messages=[{"role": "user", "content": prompt}]
     )
